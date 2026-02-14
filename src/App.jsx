@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
+import EditIcon from "./icons/edit.svg";
+import DeleteIcon from "./icons/delete.svg";
 import "./App.css";
 
 function App() {
@@ -73,7 +75,6 @@ function App() {
     setEditingId(null);
   };
 
-  // ✅ GLOBAL AVERAGE PROGRESS
   const totalDays = habs.length * 7;
 
   const completedDays = habs.reduce((acc, h) => {
@@ -92,9 +93,7 @@ function App() {
     <>
       <Navbar />
       <div className="container m-auto bg-gray-500 mt-10 rounded-2xl p-10 flex flex-col gap-10">
-        
         <div className="create flex flex-row items-center justify-between gap-6">
-          
           <div className="flex-1">
             <h2 className="font-bold text-2xl">
               {editingId ? "Edit Habit" : "Create New Habit"}
@@ -106,12 +105,12 @@ function App() {
                 value={hab}
                 onChange={(e) => setHab(e.target.value)}
                 placeholder="Habit Name"
-                className="p-1 rounded-md bg-white focus:outline-none flex-1"
+                className="p-2 rounded-md bg-white focus:outline-none flex-1"
               />
 
               <button
                 onClick={handleSave}
-                className="hover:bg-gray-800 bg-gray-900 text-white p-1 font-bold px-3 rounded-md"
+                className="hover:bg-gray-800 bg-gray-900 text-white px-4 py-2 rounded-md"
               >
                 {editingId ? "Update" : "Save"}
               </button>
@@ -119,7 +118,7 @@ function App() {
               {editingId && (
                 <button
                   onClick={handleCancel}
-                  className="hover:bg-gray-600 bg-gray-500 text-white p-1 font-bold px-3 rounded-md"
+                  className="hover:bg-gray-600 bg-gray-500 text-white px-4 py-2 rounded-md"
                 >
                   Cancel
                 </button>
@@ -127,7 +126,6 @@ function App() {
             </div>
           </div>
 
-          {/* ✅ ONE GLOBAL PROGRESS CIRCLE */}
           <div className="flex items-center justify-center">
             <svg width="140" height="140">
               <circle
@@ -165,39 +163,69 @@ function App() {
           </div>
         </div>
 
-        <div className="habits flex flex-col bg-gray-900 p-2 rounded-xl gap-5 mt-5">
+        <div className="habits flex flex-col bg-gray-900 p-4 rounded-xl gap-5 mt-5">
           {habs.map((habit) => {
             const completed = habit.days.filter(Boolean).length;
-            const percentage = (completed / habit.days.length) * 100;
+            const percentage =
+              (completed / habit.days.length) * 100;
 
             return (
               <div
                 key={habit.id}
-                className="flex flex-col md:flex-row md:items-center gap-3 bg-gray-800 rounded-lg p-2"
+                className="flex flex-col md:flex-row items-center gap-4 bg-gray-800 rounded-lg p-4"
               >
-                <span className="pl-2 text-white w-full md:w-40">
-                  {habit.hab}
-                </span>
+                {/* Left: name + days + icons */}
+                <div className="flex-1 flex items-center gap-4 w-full">
+                  {/* Habit Name */}
+                  <span className="text-white font-medium min-w-[120px]">
+                    {habit.hab}
+                  </span>
 
-                <div className="flex flex-wrap gap-1">
-                  {["S","M","T","W","T","F","S"].map((_, index) => (
+                  {/* Days */}
+                  <div className="flex flex-wrap gap-1">
+                    {["S", "M", "T", "W", "T", "F", "S"].map(
+                      (label, index) => (
+                        <button
+                          key={index}
+                          onClick={() =>
+                            handleDay(habit.id, index)
+                          }
+                          className={`w-8 h-8 text-white rounded ${habit.days[index]
+                              ? "bg-green-600"
+                              : "bg-red-800"
+                            }`}
+                        >
+                          {label}
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  {/* Edit & Delete SVG Icons */}
+                  <div className="flex items-center gap-2 ml-2">
                     <button
-                      key={index}
-                      onClick={() => handleDay(habit.id, index)}
-                      className={`w-8 h-8 text-white rounded ${
-                        habit.days[index]
-                          ? "bg-green-600"
-                          : "bg-red-800"
-                      }`}
+                      onClick={() => handleEdit(habit.id, habit.hab)}
+                      className="p-1 bg-gray-700 hover:bg-gray-600 text-white rounded-md transition flex items-center justify-center"
+                      aria-label="Edit habit"
                     >
-                      {habit.days[index] ? "✓" : "✕"}
+                      <img src={EditIcon} alt="edit" className="w-6 h-6" />
                     </button>
-                  ))}
+
+                    <button
+                      onClick={() => handleDelete(habit.id)}
+                      className="p-1 bg-gray-700 hover:bg-gray-600 text-white rounded-md transition flex items-center justify-center"
+                      aria-label="Delete habit"
+                    >
+                      <img src={DeleteIcon} alt="delete" className="w-6 h-6" />
+                    </button>
+                  </div>
+
                 </div>
 
-                <div className="w-40 bg-gray-700 rounded-full h-3 overflow-hidden">
+                {/* Right: Progress Bar */}
+                <div className="w-full md:w-40 bg-gray-700 rounded-full h-3 overflow-hidden">
                   <div
-                    className="bg-green-500 h-full text-xs flex items-center justify-center transition-all duration-300"
+                    className="bg-green-500 h-full flex items-center justify-center text-xs transition-all duration-300 rounded-full"
                     style={{ width: `${percentage}%` }}
                   >
                     {percentage.toFixed(0)}%

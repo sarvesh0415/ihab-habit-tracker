@@ -14,7 +14,7 @@ It allows users to create habits, track daily completion, and view both individu
 -  Data persistence using localStorage  
 -  Fast development with Vite  
 
-## ⚙️ Installation
+## Installation
 
 ```bash
 npm install
